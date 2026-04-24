@@ -1,0 +1,10 @@
+package com.example.pic.ui.navigation
+
+sealed class Screen(val route: String) {
+    object Home : Screen("home")
+    object Knowledge : Screen("knowledge")
+    object Exam : Screen("exam")
+    object Profile : Screen("profile")
+    object ArticleDetail : Screen("article_detail")
+    object LanguageKnowledge : Screen("language_knowledge")
+}
