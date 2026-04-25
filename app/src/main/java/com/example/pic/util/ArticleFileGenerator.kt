@@ -110,7 +110,7 @@ while (count <= 5) {
 总结
 
 本章介绍了 Java 的基础知识，包括变量、数据类型、运算符和控制流程。这些是学习 Java 编程的基础，掌握好这些概念对于进一步学习 Java 至关重要。
-    """.trimIndent(),
+    """.trimIndent()
     
     private val kotlinArticleContent = """
 Kotlin 协程详解
@@ -188,7 +188,7 @@ Kotlin 协程是处理异步编程的强大工具，具有以下优势：
 2. 简洁：使用同步代码的方式编写异步代码
 3. 结构化并发：作用域管理，自动取消
 4. 灵活的调度器：轻松切换线程
-    """.trimIndent(),
+    """.trimIndent()
     
     private val pythonArticleContent = """
 Python 数据科学入门
@@ -285,7 +285,7 @@ print(df.describe())
    - 数据选择和过滤
 
 掌握这些工具是进行数据科学工作的基础。
-    """.trimIndent(),
+    """.trimIndent()
     
     private val javascriptArticleContent = """
 JavaScript ES6+ 新特性
@@ -386,7 +386,7 @@ ES6+ 为 JavaScript 带来了许多强大的新特性：
 4. 模板字符串：支持多行和表达式嵌入
 
 掌握这些新特性是现代 JavaScript 开发者的必备技能。
-    """.trimIndent(),
+    """.trimIndent()
     
     private val cppArticleContent = """
 C++ 智能指针详解
@@ -540,7 +540,7 @@ void noLeak() {
 使用智能指针的原则：
 - 优先使用 unique_ptr，只有在需要共享时才使用 shared_ptr
 - 避免使用裸指针，除非必要
-    """.trimIndent(),
+    """.trimIndent()
     
     private val csharpArticleContent = """
 C# ASP.NET Core Web API
@@ -715,7 +715,7 @@ ASP.NET Core Web API 是构建 RESTful 服务的强大框架：
    - 使用异步操作提高性能
    - 实现全局异常处理
    - 添加 API 文档（Swagger）
-    """.trimIndent(),
+    """.trimIndent()
     
     private val goArticleContent = """
 Go 并发编程指南
@@ -914,7 +914,7 @@ Go 并发编程的核心概念：
    - WaitGroup：等待一组 goroutine
    - Mutex：互斥锁
    - Once：只执行一次
-    """.trimIndent(),
+    """.trimIndent()
     
     private val swiftArticleContent = """
 SwiftUI 入门教程
@@ -1085,7 +1085,7 @@ struct ParentView: View {
     var body: some View {
         VStack {
             Text("Count: \(count)")
-            ChildView(value: $count)
+            ChildView(value: ${'$'}count)
         }
     }
 }
@@ -1167,5 +1167,4 @@ SwiftUI 是构建 Apple 平台界面的现代框架：
 
 掌握 SwiftUI 是现代 iOS 开发者的必备技能。
     """.trimIndent()
-)
-
+}

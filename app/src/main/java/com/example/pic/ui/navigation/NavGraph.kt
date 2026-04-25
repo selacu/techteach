@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.navigation
 import com.example.pic.ui.screens.ArticleDetailScreen
 import com.example.pic.ui.screens.ExamScreen
 import com.example.pic.ui.screens.HomeScreen
@@ -37,9 +38,11 @@ fun SetupNavGraph(
         
         composable(
             route = Screen.ArticleDetail.route + "/{articleId}",
-            arguments = androidx.navigation.navArgument("articleId") {
-                type = androidx.navigation.NavType.IntType
-            }
+            arguments = listOf(
+                androidx.navigation.navArgument("articleId") {
+                    type = androidx.navigation.NavType.IntType
+                }
+            )
         ) { backStackEntry ->
             val articleId = backStackEntry.arguments?.getInt("articleId") ?: 0
             ArticleDetailScreen(
@@ -50,9 +53,11 @@ fun SetupNavGraph(
         
         composable(
             route = Screen.LanguageKnowledge.route + "/{languageId}",
-            arguments = androidx.navigation.navArgument("languageId") {
-                type = androidx.navigation.NavType.IntType
-            }
+            arguments = listOf(
+                androidx.navigation.navArgument("languageId") {
+                    type = androidx.navigation.NavType.IntType
+                }
+            )
         ) { backStackEntry ->
             val languageId = backStackEntry.arguments?.getInt("languageId") ?: 0
             KnowledgeScreen(

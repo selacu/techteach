@@ -9,7 +9,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.pic.data.entity.Article
 import com.example.pic.data.entity.Language
@@ -46,11 +48,12 @@ fun ProgrammingSchoolApp(
         currentRoute in listOf("home", "knowledge", "exam", "profile")
     }
     
+    val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     
     LaunchedEffect(Unit) {
         coroutineScope.launch {
-            DataInitializer.initializeData(viewModel, application = androidx.compose.ui.platform.LocalContext.current.applicationContext as android.app.Application)
+            DataInitializer.initializeData(viewModel, application = context.applicationContext as android.app.Application)
         }
     }
     

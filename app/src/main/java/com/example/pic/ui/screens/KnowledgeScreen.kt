@@ -160,21 +160,6 @@ fun KnowledgeScreen(
                     .weight(1f)
                     .fillMaxHeight()
             ) {
-                if (selectedLanguage != null) {
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        color = MaterialTheme.colorScheme.secondaryContainer,
-                        shadowElevation = 2.dp
-                    ) {
-                        Text(
-                            text = "${selectedLanguage.name} 知识库",
-                            modifier = Modifier.padding(16.dp),
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                }
-                
                 if (articles.isEmpty()) {
                     Box(
                         modifier = Modifier.fillMaxSize(),
@@ -187,6 +172,21 @@ fun KnowledgeScreen(
                         )
                     }
                 } else {
+                    selectedLanguage?.let { lang ->
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            color = MaterialTheme.colorScheme.secondaryContainer,
+                            shadowElevation = 2.dp
+                        ) {
+                            Text(
+                                text = "${lang.name} 知识库",
+                                modifier = Modifier.padding(16.dp),
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
+                    
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(16.dp),
