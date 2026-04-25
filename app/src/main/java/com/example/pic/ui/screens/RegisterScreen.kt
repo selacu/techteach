@@ -1,5 +1,6 @@
 package com.example.pic.ui.screens
 
+import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -48,6 +49,8 @@ import androidx.navigation.NavController
 import com.example.pic.ui.navigation.Screen
 import com.example.pic.ui.viewmodel.AuthViewModel
 
+private const val TAG = "RegisterScreen"
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RegisterScreen(
@@ -55,6 +58,8 @@ fun RegisterScreen(
     authViewModel: AuthViewModel
 ) {
     val uiState by authViewModel.uiState.collectAsStateWithLifecycle()
+    
+    Log.d(TAG, "UI State updated: isLoading=${uiState.isLoading}, error=${uiState.errorMessage}, success=${uiState.successMessage}")
     
     var username by remember { mutableStateOf("") }
     var nickname by remember { mutableStateOf("") }
@@ -65,6 +70,7 @@ fun RegisterScreen(
     
     LaunchedEffect(uiState.successMessage) {
         if (uiState.successMessage == "注册成功，请登录") {
+            Log.d(TAG, "Registration successful, navigating to login...")
             kotlinx.coroutines.delay(1500)
             navController.navigate(Screen.Login.route) {
                 popUpTo(Screen.Register.route) { inclusive = true }
@@ -72,8 +78,9 @@ fun RegisterScreen(
         }
     }
     
-    LaunchedEffect(uiState.errorMessage, uiState.successMessage) {
-        if (uiState.errorMessage != null || (uiState.successMessage != null && uiState.successMessage != "注册成功，请登录")) {
+    LaunchedEffect(uiState.errorMessage) {
+        uiState.errorMessage?.let { error ->
+            Log.d(TAG, "Error message displayed: $error")
             kotlinx.coroutines.delay(3000)
             authViewModel.clearMessages()
         }

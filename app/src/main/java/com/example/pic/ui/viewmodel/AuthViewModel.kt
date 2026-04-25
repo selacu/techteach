@@ -1,15 +1,18 @@
 package com.example.pic.ui.viewmodel
 
 import android.app.Application
+import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.pic.data.database.AppDatabase
 import com.example.pic.data.entity.User
 import com.example.pic.data.repository.Repository
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 data class AuthUiState(
     val currentUser: User? = null,
@@ -21,6 +24,7 @@ data class AuthUiState(
 
 class AuthViewModel(application: Application) : AndroidViewModel(application) {
     private val repository: Repository
+    private val TAG = "AuthViewModel"
     
     init {
         val database = AppDatabase.getDatabase(application)
@@ -31,32 +35,37 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
     val uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()
     
     fun login(username: String, password: String) {
-        _uiState.value = _uiState.value.copy(
-            errorMessage = null,
-            successMessage = null
-        )
-        
-        if (username.isBlank()) {
-            _uiState.value = _uiState.value.copy(
-                errorMessage = "请输入用户名"
-            )
-            return
-        }
-        
-        if (password.isBlank()) {
-            _uiState.value = _uiState.value.copy(
-                errorMessage = "请输入密码"
-            )
-            return
-        }
+        Log.d(TAG, "login called with username: $username")
         
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(
-                isLoading = true
+                errorMessage = null,
+                successMessage = null
             )
             
             try {
-                val user = repository.login(username, password)
+                if (username.isBlank()) {
+                    _uiState.value = _uiState.value.copy(
+                        errorMessage = "请输入用户名"
+                    )
+                    return@launch
+                }
+                
+                if (password.isBlank()) {
+                    _uiState.value = _uiState.value.copy(
+                        errorMessage = "请输入密码"
+                    )
+                    return@launch
+                }
+                
+                _uiState.value = _uiState.value.copy(
+                    isLoading = true
+                )
+                
+                val user = withContext(Dispatchers.IO) {
+                    repository.login(username, password)
+                }
+                
                 if (user != null) {
                     _uiState.value = _uiState.value.copy(
                         currentUser = user,
@@ -64,13 +73,16 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
                         isLoading = false,
                         successMessage = "登录成功"
                     )
+                    Log.d(TAG, "login successful")
                 } else {
                     _uiState.value = _uiState.value.copy(
                         isLoading = false,
                         errorMessage = "用户名或密码错误"
                     )
+                    Log.d(TAG, "login failed: user not found")
                 }
             } catch (e: Exception) {
+                Log.e(TAG, "login error: ${e.message}", e)
                 _uiState.value = _uiState.value.copy(
                     isLoading = false,
                     errorMessage = "登录失败: ${e.message}"
@@ -80,75 +92,85 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
     }
     
     fun register(username: String, password: String, confirmPassword: String, nickname: String? = null) {
-        _uiState.value = _uiState.value.copy(
-            errorMessage = null,
-            successMessage = null
-        )
-        
-        if (username.isBlank()) {
-            _uiState.value = _uiState.value.copy(
-                errorMessage = "请输入用户名"
-            )
-            return
-        }
-        
-        if (username.length < 3) {
-            _uiState.value = _uiState.value.copy(
-                errorMessage = "用户名至少需要3个字符"
-            )
-            return
-        }
-        
-        if (password.isBlank()) {
-            _uiState.value = _uiState.value.copy(
-                errorMessage = "请输入密码"
-            )
-            return
-        }
-        
-        if (password.length < 6) {
-            _uiState.value = _uiState.value.copy(
-                errorMessage = "密码至少需要6个字符"
-            )
-            return
-        }
-        
-        if (confirmPassword.isBlank()) {
-            _uiState.value = _uiState.value.copy(
-                errorMessage = "请确认密码"
-            )
-            return
-        }
-        
-        if (password != confirmPassword) {
-            _uiState.value = _uiState.value.copy(
-                errorMessage = "两次输入的密码不一致"
-            )
-            return
-        }
+        Log.d(TAG, "register called with username: $username, nickname: $nickname")
         
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(
-                isLoading = true
+                errorMessage = null,
+                successMessage = null
             )
             
             try {
-                val success = repository.register(username, password, nickname)
+                if (username.isBlank()) {
+                    _uiState.value = _uiState.value.copy(
+                        errorMessage = "请输入用户名"
+                    )
+                    return@launch
+                }
+                
+                if (username.length < 3) {
+                    _uiState.value = _uiState.value.copy(
+                        errorMessage = "用户名至少需要3个字符"
+                    )
+                    return@launch
+                }
+                
+                if (password.isBlank()) {
+                    _uiState.value = _uiState.value.copy(
+                        errorMessage = "请输入密码"
+                    )
+                    return@launch
+                }
+                
+                if (password.length < 6) {
+                    _uiState.value = _uiState.value.copy(
+                        errorMessage = "密码至少需要6个字符"
+                    )
+                    return@launch
+                }
+                
+                if (confirmPassword.isBlank()) {
+                    _uiState.value = _uiState.value.copy(
+                        errorMessage = "请确认密码"
+                    )
+                    return@launch
+                }
+                
+                if (password != confirmPassword) {
+                    _uiState.value = _uiState.value.copy(
+                        errorMessage = "两次输入的密码不一致"
+                    )
+                    return@launch
+                }
+                
+                _uiState.value = _uiState.value.copy(
+                    isLoading = true
+                )
+                
+                Log.d(TAG, "Starting registration process...")
+                
+                val success = withContext(Dispatchers.IO) {
+                    repository.register(username, password, nickname)
+                }
+                
                 if (success) {
                     _uiState.value = _uiState.value.copy(
                         isLoading = false,
                         successMessage = "注册成功，请登录"
                     )
+                    Log.d(TAG, "registration successful")
                 } else {
                     _uiState.value = _uiState.value.copy(
                         isLoading = false,
                         errorMessage = "用户名已存在"
                     )
+                    Log.d(TAG, "registration failed: username already exists")
                 }
             } catch (e: Exception) {
+                Log.e(TAG, "registration error: ${e.message}", e)
                 _uiState.value = _uiState.value.copy(
                     isLoading = false,
-                    errorMessage = "注册失败: ${e.message}"
+                    errorMessage = "注册失败: ${e.message ?: "未知错误"}"
                 )
             }
         }
