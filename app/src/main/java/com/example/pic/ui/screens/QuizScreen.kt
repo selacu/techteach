@@ -57,7 +57,7 @@ import com.example.pic.data.model.MockQuizData
 import com.example.pic.data.model.QuizQuestion
 import com.example.pic.ui.navigation.Screen
 import com.example.pic.ui.viewmodel.AuthViewModel
-import delay
+import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
