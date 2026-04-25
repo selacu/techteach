@@ -6,6 +6,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.example.pic.ui.screens.ArticleDetailScreen
+import com.example.pic.ui.screens.ArticleUploadScreen
+import com.example.pic.ui.screens.AdminLoginScreen
 import com.example.pic.ui.screens.CustomerServiceScreen
 import com.example.pic.ui.screens.EnrolledClassesScreen
 import com.example.pic.ui.screens.ExamScreen
@@ -158,6 +160,18 @@ fun SetupNavGraph(
             CustomerServiceScreen(
                 navController = navController,
                 authViewModel = authViewModel
+            )
+        }
+        
+        composable(route = Screen.AdminLogin.route) {
+            AdminLoginScreen(
+                navController = navController
+            )
+        }
+        
+        composable(route = Screen.ArticleUpload.route) {
+            ArticleUploadScreen(
+                navController = navController
             )
         }
     }

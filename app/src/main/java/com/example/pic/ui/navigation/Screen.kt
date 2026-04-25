@@ -15,4 +15,6 @@ sealed class Screen(val route: String) {
     object HistoryResults : Screen("history_results")
     object Favorites : Screen("favorites")
     object CustomerService : Screen("customer_service")
+    object AdminLogin : Screen("admin_login")
+    object ArticleUpload : Screen("article_upload")
 }
