@@ -4,11 +4,14 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
 import com.example.pic.ui.screens.ArticleDetailScreen
+import com.example.pic.ui.screens.EnrolledClassesScreen
 import com.example.pic.ui.screens.ExamScreen
 import com.example.pic.ui.screens.HomeScreen
 import com.example.pic.ui.screens.KnowledgeScreen
 import com.example.pic.ui.screens.LoginScreen
+import com.example.pic.ui.screens.PaymentScreen
 import com.example.pic.ui.screens.ProfileScreen
 import com.example.pic.ui.screens.RegisterScreen
 import com.example.pic.ui.viewmodel.AuthViewModel
@@ -32,7 +35,7 @@ fun SetupNavGraph(
         }
         
         composable(route = Screen.Exam.route) {
-            ExamScreen()
+            ExamScreen(navController = navController)
         }
         
         composable(route = Screen.Profile.route) {
@@ -83,6 +86,35 @@ fun SetupNavGraph(
             KnowledgeScreen(
                 navController = navController,
                 initialLanguageId = languageId
+            )
+        }
+        
+        composable(
+            route = Screen.Payment.route + "/{className}/{languageName}/{price}",
+            arguments = listOf(
+                navArgument("className") { type = androidx.navigation.NavType.StringType },
+                navArgument("languageName") { type = androidx.navigation.NavType.StringType },
+                navArgument("price") { type = androidx.navigation.NavType.StringType }
+            )
+        ) { backStackEntry ->
+            val className = backStackEntry.arguments?.getString("className") ?: ""
+            val languageName = backStackEntry.arguments?.getString("languageName") ?: ""
+            val priceStr = backStackEntry.arguments?.getString("price") ?: "0.0"
+            val price = priceStr.toDoubleOrNull() ?: 0.0
+            
+            PaymentScreen(
+                navController = navController,
+                authViewModel = authViewModel,
+                className = className,
+                languageName = languageName,
+                price = price
+            )
+        }
+        
+        composable(route = Screen.EnrolledClasses.route) {
+            EnrolledClassesScreen(
+                navController = navController,
+                authViewModel = authViewModel
             )
         }
     }

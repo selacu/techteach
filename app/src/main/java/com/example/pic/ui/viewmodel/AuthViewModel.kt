@@ -5,6 +5,7 @@ import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.pic.data.database.AppDatabase
+import com.example.pic.data.entity.EnrolledClass
 import com.example.pic.data.entity.User
 import com.example.pic.data.repository.Repository
 import kotlinx.coroutines.Dispatchers
@@ -19,7 +20,9 @@ data class AuthUiState(
     val isLoggedIn: Boolean = false,
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
-    val successMessage: String? = null
+    val successMessage: String? = null,
+    val enrolledClassCount: Int = 0,
+    val enrolledClasses: List<EnrolledClass> = emptyList()
 )
 
 class AuthViewModel(application: Application) : AndroidViewModel(application) {
@@ -28,7 +31,12 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
     
     init {
         val database = AppDatabase.getDatabase(application)
-        repository = Repository(database.languageDao(), database.articleDao(), database.userDao())
+        repository = Repository(
+            database.languageDao(), 
+            database.articleDao(), 
+            database.userDao(),
+            database.enrolledClassDao()
+        )
     }
     
     private val _uiState = MutableStateFlow(AuthUiState())
@@ -212,6 +220,62 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
             } catch (e: Exception) {
                 _uiState.value = _uiState.value.copy(
                     errorMessage = "更新失败: ${e.message}"
+                )
+            }
+        }
+    }
+    
+    fun loadEnrolledClasses() {
+        val currentUser = _uiState.value.currentUser ?: return
+        
+        viewModelScope.launch {
+            repository.getEnrolledClassesByUserId(currentUser.id).collect { classes ->
+                _uiState.value = _uiState.value.copy(
+                    enrolledClasses = classes
+                )
+            }
+        }
+        
+        viewModelScope.launch {
+            repository.getEnrolledClassCountByUserId(currentUser.id).collect { count ->
+                _uiState.value = _uiState.value.copy(
+                    enrolledClassCount = count
+                )
+            }
+        }
+    }
+    
+    fun enrollClass(className: String, languageName: String, price: Double, onSuccess: () -> Unit) {
+        val currentUser = _uiState.value.currentUser ?: return
+        
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(
+                isLoading = true,
+                errorMessage = null,
+                successMessage = null
+            )
+            
+            try {
+                val success = withContext(Dispatchers.IO) {
+                    repository.enrollClass(currentUser.id, className, languageName, price)
+                }
+                
+                if (success) {
+                    _uiState.value = _uiState.value.copy(
+                        isLoading = false,
+                        successMessage = "报名成功！"
+                    )
+                    onSuccess()
+                } else {
+                    _uiState.value = _uiState.value.copy(
+                        isLoading = false,
+                        errorMessage = "您已报名过该班级"
+                    )
+                }
+            } catch (e: Exception) {
+                _uiState.value = _uiState.value.copy(
+                    isLoading = false,
+                    errorMessage = "报名失败: ${e.message}"
                 )
             }
         }

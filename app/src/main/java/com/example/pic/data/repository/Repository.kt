@@ -1,9 +1,11 @@
 package com.example.pic.data.repository
 
 import com.example.pic.data.dao.ArticleDao
+import com.example.pic.data.dao.EnrolledClassDao
 import com.example.pic.data.dao.LanguageDao
 import com.example.pic.data.dao.UserDao
 import com.example.pic.data.entity.Article
+import com.example.pic.data.entity.EnrolledClass
 import com.example.pic.data.entity.Language
 import com.example.pic.data.entity.User
 import kotlinx.coroutines.flow.Flow
@@ -11,7 +13,8 @@ import kotlinx.coroutines.flow.Flow
 class Repository(
     private val languageDao: LanguageDao,
     private val articleDao: ArticleDao,
-    private val userDao: UserDao
+    private val userDao: UserDao,
+    private val enrolledClassDao: EnrolledClassDao
 ) {
     fun getAllLanguages(): Flow<List<Language>> = languageDao.getAllLanguages()
     
@@ -66,4 +69,27 @@ class Repository(
     suspend fun deleteUser(id: Int) = userDao.deleteUser(id)
     
     suspend fun deleteAllUsers() = userDao.deleteAllUsers()
+    
+    fun getEnrolledClassesByUserId(userId: Int): Flow<List<EnrolledClass>> = 
+        enrolledClassDao.getEnrolledClassesByUserId(userId)
+    
+    fun getEnrolledClassCountByUserId(userId: Int): Flow<Int> = 
+        enrolledClassDao.getEnrolledClassCountByUserId(userId)
+    
+    suspend fun isClassEnrolled(userId: Int, className: String): Boolean = 
+        enrolledClassDao.isClassEnrolled(userId, className) != null
+    
+    suspend fun enrollClass(userId: Int, className: String, languageName: String, price: Double): Boolean {
+        if (isClassEnrolled(userId, className)) {
+            return false
+        }
+        val enrolledClass = EnrolledClass(
+            userId = userId,
+            className = className,
+            languageName = languageName,
+            price = price
+        )
+        enrolledClassDao.insertEnrolledClass(enrolledClass)
+        return true
+    }
 }

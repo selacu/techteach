@@ -61,6 +61,12 @@ fun ProfileScreen(
     val uiState by authViewModel.uiState.collectAsStateWithLifecycle()
     var showLogoutDialog by remember { mutableStateOf(false) }
     
+    LaunchedEffect(uiState.isLoggedIn) {
+        if (uiState.isLoggedIn) {
+            authViewModel.loadEnrolledClasses()
+        }
+    }
+    
     LaunchedEffect(uiState.errorMessage, uiState.successMessage) {
         if (uiState.errorMessage != null || uiState.successMessage != null) {
             kotlinx.coroutines.delay(3000)
@@ -99,9 +105,12 @@ fun ProfileScreen(
                     Spacer(modifier = Modifier.height(16.dp))
                     
                     MenuSection(
+                        enrolledClassCount = uiState.enrolledClassCount,
                         onItemClick = { item ->
                             when (item) {
-                                "已报班级" -> {}
+                                "已报班级" -> {
+                                    navController.navigate(Screen.EnrolledClasses.route)
+                                }
                                 "历史成绩" -> {}
                                 "收藏" -> {}
                                 "客服" -> {}
@@ -257,13 +266,14 @@ fun UserProfileCard(
 
 @Composable
 fun MenuSection(
+    enrolledClassCount: Int,
     onItemClick: (String) -> Unit
 ) {
     val menuItems = listOf(
-        MenuItem("已报班级", Icons.Default.Class),
-        MenuItem("历史成绩", Icons.Default.Book),
-        MenuItem("收藏", Icons.Default.Favorite),
-        MenuItem("客服", Icons.Default.SupportAgent)
+        MenuItem("已报班级", Icons.Default.Class, if (enrolledClassCount > 0) "$enrolledClassCount" else null),
+        MenuItem("历史成绩", Icons.Default.Book, null),
+        MenuItem("收藏", Icons.Default.Favorite, null),
+        MenuItem("客服", Icons.Default.SupportAgent, null)
     )
     
     Card(
@@ -300,6 +310,25 @@ fun MenuSection(
                     )
                     
                     Spacer(modifier = Modifier.weight(1f))
+                    
+                    if (item.badge != null) {
+                        Box(
+                            modifier = Modifier
+                                .size(24.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.primary),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = item.badge,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onPrimary
+                            )
+                        }
+                        
+                        Spacer(modifier = Modifier.width(8.dp))
+                    }
                     
                     Icon(
                         imageVector = Icons.Default.Settings,
@@ -396,5 +425,6 @@ fun NotLoggedInCard(
 
 data class MenuItem(
     val title: String,
-    val icon: ImageVector
+    val icon: ImageVector,
+    val badge: String? = null
 )
