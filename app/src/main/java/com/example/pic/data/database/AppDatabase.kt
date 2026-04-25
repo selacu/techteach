@@ -7,15 +7,17 @@ import androidx.room.RoomDatabase
 import com.example.pic.data.dao.ArticleDao
 import com.example.pic.data.dao.EnrolledClassDao
 import com.example.pic.data.dao.LanguageDao
+import com.example.pic.data.dao.QuizResultDao
 import com.example.pic.data.dao.UserDao
 import com.example.pic.data.entity.Article
 import com.example.pic.data.entity.EnrolledClass
 import com.example.pic.data.entity.Language
+import com.example.pic.data.entity.QuizResult
 import com.example.pic.data.entity.User
 
 @Database(
-    entities = [Language::class, Article::class, User::class, EnrolledClass::class],
-    version = 3,
+    entities = [Language::class, Article::class, User::class, EnrolledClass::class, QuizResult::class],
+    version = 4,
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -23,6 +25,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun articleDao(): ArticleDao
     abstract fun userDao(): UserDao
     abstract fun enrolledClassDao(): EnrolledClassDao
+    abstract fun quizResultDao(): QuizResultDao
 
     companion object {
         @Volatile

@@ -22,7 +22,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             database.languageDao(), 
             database.articleDao(), 
             database.userDao(),
-            database.enrolledClassDao()
+            database.enrolledClassDao(),
+            database.quizResultDao()
         )
     }
     

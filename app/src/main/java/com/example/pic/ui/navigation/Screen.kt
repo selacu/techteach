@@ -11,4 +11,6 @@ sealed class Screen(val route: String) {
     object Register : Screen("register")
     object Payment : Screen("payment")
     object EnrolledClasses : Screen("enrolled_classes")
+    object Quiz : Screen("quiz")
+    object HistoryResults : Screen("history_results")
 }

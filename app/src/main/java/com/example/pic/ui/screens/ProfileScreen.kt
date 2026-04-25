@@ -64,6 +64,7 @@ fun ProfileScreen(
     LaunchedEffect(uiState.isLoggedIn) {
         if (uiState.isLoggedIn) {
             authViewModel.loadEnrolledClasses()
+            authViewModel.loadQuizResults()
         }
     }
     
@@ -106,12 +107,15 @@ fun ProfileScreen(
                     
                     MenuSection(
                         enrolledClassCount = uiState.enrolledClassCount,
+                        quizResultCount = uiState.quizResultCount,
                         onItemClick = { item ->
                             when (item) {
                                 "已报班级" -> {
                                     navController.navigate(Screen.EnrolledClasses.route)
                                 }
-                                "历史成绩" -> {}
+                                "历史成绩" -> {
+                                    navController.navigate(Screen.HistoryResults.route)
+                                }
                                 "收藏" -> {}
                                 "客服" -> {}
                             }
@@ -267,11 +271,12 @@ fun UserProfileCard(
 @Composable
 fun MenuSection(
     enrolledClassCount: Int,
+    quizResultCount: Int,
     onItemClick: (String) -> Unit
 ) {
     val menuItems = listOf(
         MenuItem("已报班级", Icons.Default.Class, if (enrolledClassCount > 0) "$enrolledClassCount" else null),
-        MenuItem("历史成绩", Icons.Default.Book, null),
+        MenuItem("历史成绩", Icons.Default.Book, if (quizResultCount > 0) "$quizResultCount" else null),
         MenuItem("收藏", Icons.Default.Favorite, null),
         MenuItem("客服", Icons.Default.SupportAgent, null)
     )

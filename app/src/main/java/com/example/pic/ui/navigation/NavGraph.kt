@@ -8,11 +8,13 @@ import androidx.navigation.navArgument
 import com.example.pic.ui.screens.ArticleDetailScreen
 import com.example.pic.ui.screens.EnrolledClassesScreen
 import com.example.pic.ui.screens.ExamScreen
+import com.example.pic.ui.screens.HistoryResultsScreen
 import com.example.pic.ui.screens.HomeScreen
 import com.example.pic.ui.screens.KnowledgeScreen
 import com.example.pic.ui.screens.LoginScreen
 import com.example.pic.ui.screens.PaymentScreen
 import com.example.pic.ui.screens.ProfileScreen
+import com.example.pic.ui.screens.QuizScreen
 import com.example.pic.ui.screens.RegisterScreen
 import com.example.pic.ui.viewmodel.AuthViewModel
 
@@ -113,6 +115,27 @@ fun SetupNavGraph(
         
         composable(route = Screen.EnrolledClasses.route) {
             EnrolledClassesScreen(
+                navController = navController,
+                authViewModel = authViewModel
+            )
+        }
+        
+        composable(
+            route = Screen.Quiz.route + "/{languageName}",
+            arguments = listOf(
+                navArgument("languageName") { type = androidx.navigation.NavType.StringType }
+            )
+        ) { backStackEntry ->
+            val languageName = backStackEntry.arguments?.getString("languageName") ?: ""
+            QuizScreen(
+                navController = navController,
+                authViewModel = authViewModel,
+                languageName = languageName
+            )
+        }
+        
+        composable(route = Screen.HistoryResults.route) {
+            HistoryResultsScreen(
                 navController = navController,
                 authViewModel = authViewModel
             )

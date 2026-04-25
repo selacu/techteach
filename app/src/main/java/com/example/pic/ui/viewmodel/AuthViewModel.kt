@@ -6,6 +6,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.pic.data.database.AppDatabase
 import com.example.pic.data.entity.EnrolledClass
+import com.example.pic.data.entity.QuizResult
 import com.example.pic.data.entity.User
 import com.example.pic.data.repository.Repository
 import kotlinx.coroutines.Dispatchers
@@ -22,7 +23,9 @@ data class AuthUiState(
     val errorMessage: String? = null,
     val successMessage: String? = null,
     val enrolledClassCount: Int = 0,
-    val enrolledClasses: List<EnrolledClass> = emptyList()
+    val enrolledClasses: List<EnrolledClass> = emptyList(),
+    val quizResults: List<QuizResult> = emptyList(),
+    val quizResultCount: Int = 0
 )
 
 class AuthViewModel(application: Application) : AndroidViewModel(application) {
@@ -35,7 +38,8 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
             database.languageDao(), 
             database.articleDao(), 
             database.userDao(),
-            database.enrolledClassDao()
+            database.enrolledClassDao(),
+            database.quizResultDao()
         )
     }
     
@@ -276,6 +280,53 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
                 _uiState.value = _uiState.value.copy(
                     isLoading = false,
                     errorMessage = "报名失败: ${e.message}"
+                )
+            }
+        }
+    }
+    
+    fun loadQuizResults() {
+        val currentUser = _uiState.value.currentUser ?: return
+        
+        viewModelScope.launch {
+            repository.getQuizResultsByUserId(currentUser.id).collect { results ->
+                _uiState.value = _uiState.value.copy(
+                    quizResults = results
+                )
+            }
+        }
+        
+        viewModelScope.launch {
+            repository.getQuizResultCountByUserId(currentUser.id).collect { count ->
+                _uiState.value = _uiState.value.copy(
+                    quizResultCount = count
+                )
+            }
+        }
+    }
+    
+    fun saveQuizResult(languageName: String, score: Int, totalQuestions: Int, correctAnswers: Int) {
+        val currentUser = _uiState.value.currentUser ?: return
+        
+        viewModelScope.launch {
+            val quizResult = QuizResult(
+                userId = currentUser.id,
+                languageName = languageName,
+                score = score,
+                totalQuestions = totalQuestions,
+                correctAnswers = correctAnswers
+            )
+            
+            try {
+                withContext(Dispatchers.IO) {
+                    repository.insertQuizResult(quizResult)
+                }
+                _uiState.value = _uiState.value.copy(
+                    successMessage = "成绩已保存"
+                )
+            } catch (e: Exception) {
+                _uiState.value = _uiState.value.copy(
+                    errorMessage = "保存成绩失败: ${e.message}"
                 )
             }
         }

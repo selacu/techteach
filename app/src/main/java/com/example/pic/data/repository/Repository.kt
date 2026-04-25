@@ -3,10 +3,12 @@ package com.example.pic.data.repository
 import com.example.pic.data.dao.ArticleDao
 import com.example.pic.data.dao.EnrolledClassDao
 import com.example.pic.data.dao.LanguageDao
+import com.example.pic.data.dao.QuizResultDao
 import com.example.pic.data.dao.UserDao
 import com.example.pic.data.entity.Article
 import com.example.pic.data.entity.EnrolledClass
 import com.example.pic.data.entity.Language
+import com.example.pic.data.entity.QuizResult
 import com.example.pic.data.entity.User
 import kotlinx.coroutines.flow.Flow
 
@@ -14,7 +16,8 @@ class Repository(
     private val languageDao: LanguageDao,
     private val articleDao: ArticleDao,
     private val userDao: UserDao,
-    private val enrolledClassDao: EnrolledClassDao
+    private val enrolledClassDao: EnrolledClassDao,
+    private val quizResultDao: QuizResultDao
 ) {
     fun getAllLanguages(): Flow<List<Language>> = languageDao.getAllLanguages()
     
@@ -92,4 +95,16 @@ class Repository(
         enrolledClassDao.insertEnrolledClass(enrolledClass)
         return true
     }
+    
+    fun getQuizResultsByUserId(userId: Int): Flow<List<QuizResult>> = 
+        quizResultDao.getQuizResultsByUserId(userId)
+    
+    fun getQuizResultsByUserIdAndLanguage(userId: Int, languageName: String): Flow<List<QuizResult>> = 
+        quizResultDao.getQuizResultsByUserIdAndLanguage(userId, languageName)
+    
+    suspend fun insertQuizResult(quizResult: QuizResult) = 
+        quizResultDao.insertQuizResult(quizResult)
+    
+    fun getQuizResultCountByUserId(userId: Int): Flow<Int> = 
+        quizResultDao.getQuizResultCountByUserId(userId)
 }

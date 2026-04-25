@@ -55,6 +55,14 @@ fun ExamScreen(
         AvailableClass("C++班", "C++", 399.0, Color(0xFF00599C), "C++高性能编程课程")
     )
     
+    val quizLanguages = listOf(
+        QuizLanguage("Java", Color(0xFFFF6B35), "5道题"),
+        QuizLanguage("Kotlin", Color(0xFF7F52FF), "5道题"),
+        QuizLanguage("Python", Color(0xFFFFD43B), "5道题"),
+        QuizLanguage("JavaScript", Color(0xFFF7DF1E), "5道题"),
+        QuizLanguage("C++", Color(0xFF00599C), "5道题")
+    )
+    
     Scaffold(
         topBar = {
             TopAppBar(
@@ -87,7 +95,12 @@ fun ExamScreen(
             
             Spacer(modifier = Modifier.height(16.dp))
             
-            ExamModuleCard()
+            LanguageQuizSection(
+                languages = quizLanguages,
+                onLanguageClick = { language ->
+                    navController.navigate("${Screen.Quiz.route}/${language.name}")
+                }
+            )
         }
     }
 }
@@ -216,47 +229,111 @@ fun ClassCard(
 }
 
 @Composable
-fun ExamModuleCard() {
+fun LanguageQuizSection(
+    languages: List<QuizLanguage>,
+    onLanguageClick: (QuizLanguage) -> Unit
+) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(16.dp),
+            .padding(horizontal = 16.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         shape = RoundedCornerShape(16.dp)
     ) {
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(32.dp),
-            contentAlignment = Alignment.Center
+                .padding(20.dp)
         ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(bottom = 16.dp)
             ) {
                 Icon(
                     imageVector = Icons.Default.Assignment,
                     contentDescription = null,
-                    modifier = Modifier
-                        .padding(bottom = 16.dp)
-                        .size(64.dp),
-                    tint = MaterialTheme.colorScheme.primary
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(24.dp)
                 )
                 
+                Spacer(modifier = Modifier.width(8.dp))
+                
                 Text(
-                    text = "考试模块",
-                    fontSize = 20.sp,
+                    text = "语言题库",
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+            
+            Text(
+                text = "点击下方语言图标开始刷题测试，每题20分，共5题100分",
+                fontSize = 13.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(bottom = 16.dp)
+            )
+            
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly
+            ) {
+                languages.forEach { language ->
+                    LanguageIconItem(
+                        language = language,
+                        onClick = { onLanguageClick(language) }
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun LanguageIconItem(
+    language: QuizLanguage,
+    onClick: () -> Unit
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier
+            .clickable { onClick() }
+            .padding(8.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(60.dp)
+                .clip(CircleShape)
+                .background(language.color.copy(alpha = 0.15f)),
+            contentAlignment = Alignment.Center
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(CircleShape)
+                    .background(language.color),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = language.name.take(2),
+                    fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(bottom = 8.dp)
-                )
-                
-                Text(
-                    text = "该功能正在开发中，敬请期待...",
-                    fontSize = 14.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center
+                    color = Color.White
                 )
             }
         }
+        
+        Spacer(modifier = Modifier.height(8.dp))
+        
+        Text(
+            text = language.name,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Medium
+        )
+        
+        Text(
+            text = language.subtitle,
+            fontSize = 11.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 
@@ -266,4 +343,10 @@ data class AvailableClass(
     val price: Double,
     val color: Color,
     val description: String
+)
+
+data class QuizLanguage(
+    val name: String,
+    val color: Color,
+    val subtitle: String
 )
