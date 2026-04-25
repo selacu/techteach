@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -44,10 +45,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -61,6 +62,10 @@ import com.example.pic.data.entity.Language
 import com.example.pic.ui.viewmodel.MainViewModel
 import java.io.File
 import java.util.UUID
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -82,10 +87,11 @@ fun ArticleUploadScreen(
     var isUploading by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var successMessage by remember { mutableStateOf<String?>(null) }
+    val coroutineScope = rememberCoroutineScope()
     
     LaunchedEffect(errorMessage, successMessage) {
         if (errorMessage != null || successMessage != null) {
-            kotlinx.coroutines.delay(3000)
+            delay(3000)
             errorMessage = null
             successMessage = null
         }
@@ -134,31 +140,33 @@ fun ArticleUploadScreen(
     }
     
     suspend fun saveArticleToFile(content: String, fileName: String): Boolean {
-        return try {
-            val articlesDir = File(application.filesDir, "articles")
-            if (!articlesDir.exists()) {
-                articlesDir.mkdirs()
+        return withContext(Dispatchers.IO) {
+            try {
+                val articlesDir = File(application.filesDir, "articles")
+                if (!articlesDir.exists()) {
+                    articlesDir.mkdirs()
+                }
+                
+                val uniqueFileName = "admin_${UUID.randomUUID().toString().substring(0, 8)}_${fileName}"
+                val file = File(articlesDir, uniqueFileName)
+                file.writeText(content)
+                
+                val article = Article(
+                    title = title,
+                    languageId = selectedLanguage!!.id,
+                    fileName = uniqueFileName,
+                    summary = summary,
+                    createdAt = System.currentTimeMillis(),
+                    isRecommended = false
+                )
+                
+                viewModel.insertArticle(article)
+                
+                true
+            } catch (e: Exception) {
+                errorMessage = "保存文章失败: ${e.message}"
+                false
             }
-            
-            val uniqueFileName = "admin_${UUID.randomUUID().toString().substring(0, 8)}_${fileName}"
-            val file = File(articlesDir, uniqueFileName)
-            file.writeText(content)
-            
-            val article = Article(
-                title = title,
-                languageId = selectedLanguage!!.id,
-                fileName = uniqueFileName,
-                summary = summary,
-                createdAt = System.currentTimeMillis(),
-                isRecommended = false
-            )
-            
-            viewModel.insertArticle(article)
-            
-            true
-        } catch (e: Exception) {
-            errorMessage = "保存文章失败: ${e.message}"
-            false
         }
     }
     
@@ -346,7 +354,7 @@ fun ArticleUploadScreen(
                 onClick = {
                     if (validateAndUpload()) {
                         isUploading = true
-                        kotlinx.coroutines.GlobalScope.launch(kotlinx.coroutines.Dispatchers.Main) {
+                        coroutineScope.launch {
                             val saved = saveArticleToFile(
                                 selectedFileContent!!,
                                 selectedFileName ?: "article.txt"

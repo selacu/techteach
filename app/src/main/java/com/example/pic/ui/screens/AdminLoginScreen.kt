@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.pic.ui.navigation.Screen
+import kotlinx.coroutines.delay
 
 private const val ADMIN_USERNAME = "admin"
 private const val ADMIN_PASSWORD = "123456"
@@ -63,7 +64,7 @@ fun AdminLoginScreen(
     
     LaunchedEffect(errorMessage, successMessage) {
         if (errorMessage != null || successMessage != null) {
-            kotlinx.coroutines.delay(3000)
+            delay(3000)
             errorMessage = null
             successMessage = null
         }
