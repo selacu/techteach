@@ -25,7 +25,9 @@ data class AuthUiState(
     val enrolledClassCount: Int = 0,
     val enrolledClasses: List<EnrolledClass> = emptyList(),
     val quizResults: List<QuizResult> = emptyList(),
-    val quizResultCount: Int = 0
+    val quizResultCount: Int = 0,
+    val favoriteCount: Int = 0,
+    val favoriteArticleIds: List<Int> = emptyList()
 )
 
 class AuthViewModel(application: Application) : AndroidViewModel(application) {
@@ -39,7 +41,8 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
             database.articleDao(), 
             database.userDao(),
             database.enrolledClassDao(),
-            database.quizResultDao()
+            database.quizResultDao(),
+            database.favoriteDao()
         )
     }
     
@@ -329,6 +332,54 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
                     errorMessage = "保存成绩失败: ${e.message}"
                 )
             }
+        }
+    }
+    
+    fun loadFavorites() {
+        val currentUser = _uiState.value.currentUser ?: return
+        
+        viewModelScope.launch {
+            repository.getFavoriteCountByUserId(currentUser.id).collect { count ->
+                _uiState.value = _uiState.value.copy(
+                    favoriteCount = count
+                )
+            }
+        }
+        
+        viewModelScope.launch {
+            repository.getFavoriteArticleIdsByUserId(currentUser.id).collect { ids ->
+                _uiState.value = _uiState.value.copy(
+                    favoriteArticleIds = ids
+                )
+            }
+        }
+    }
+    
+    suspend fun toggleFavorite(articleId: Int): Boolean {
+        val currentUser = _uiState.value.currentUser ?: return false
+        
+        return try {
+            withContext(Dispatchers.IO) {
+                val result = repository.toggleFavorite(currentUser.id, articleId)
+                loadFavorites()
+                result
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "toggleFavorite error: ${e.message}", e)
+            false
+        }
+    }
+    
+    suspend fun isFavorite(articleId: Int): Boolean {
+        val currentUser = _uiState.value.currentUser ?: return false
+        
+        return try {
+            withContext(Dispatchers.IO) {
+                repository.isFavorite(currentUser.id, articleId)
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "isFavorite error: ${e.message}", e)
+            false
         }
     }
 }

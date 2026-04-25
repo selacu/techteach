@@ -65,6 +65,7 @@ fun ProfileScreen(
         if (uiState.isLoggedIn) {
             authViewModel.loadEnrolledClasses()
             authViewModel.loadQuizResults()
+            authViewModel.loadFavorites()
         }
     }
     
@@ -108,6 +109,7 @@ fun ProfileScreen(
                     MenuSection(
                         enrolledClassCount = uiState.enrolledClassCount,
                         quizResultCount = uiState.quizResultCount,
+                        favoriteCount = uiState.favoriteCount,
                         onItemClick = { item ->
                             when (item) {
                                 "已报班级" -> {
@@ -116,7 +118,9 @@ fun ProfileScreen(
                                 "历史成绩" -> {
                                     navController.navigate(Screen.HistoryResults.route)
                                 }
-                                "收藏" -> {}
+                                "收藏" -> {
+                                    navController.navigate(Screen.Favorites.route)
+                                }
                                 "客服" -> {}
                             }
                         }
@@ -272,12 +276,13 @@ fun UserProfileCard(
 fun MenuSection(
     enrolledClassCount: Int,
     quizResultCount: Int,
+    favoriteCount: Int,
     onItemClick: (String) -> Unit
 ) {
     val menuItems = listOf(
         MenuItem("已报班级", Icons.Default.Class, if (enrolledClassCount > 0) "$enrolledClassCount" else null),
         MenuItem("历史成绩", Icons.Default.Book, if (quizResultCount > 0) "$quizResultCount" else null),
-        MenuItem("收藏", Icons.Default.Favorite, null),
+        MenuItem("收藏", Icons.Default.Favorite, if (favoriteCount > 0) "$favoriteCount" else null),
         MenuItem("客服", Icons.Default.SupportAgent, null)
     )
     

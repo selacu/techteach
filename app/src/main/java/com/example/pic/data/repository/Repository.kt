@@ -2,11 +2,13 @@ package com.example.pic.data.repository
 
 import com.example.pic.data.dao.ArticleDao
 import com.example.pic.data.dao.EnrolledClassDao
+import com.example.pic.data.dao.FavoriteDao
 import com.example.pic.data.dao.LanguageDao
 import com.example.pic.data.dao.QuizResultDao
 import com.example.pic.data.dao.UserDao
 import com.example.pic.data.entity.Article
 import com.example.pic.data.entity.EnrolledClass
+import com.example.pic.data.entity.Favorite
 import com.example.pic.data.entity.Language
 import com.example.pic.data.entity.QuizResult
 import com.example.pic.data.entity.User
@@ -17,7 +19,8 @@ class Repository(
     private val articleDao: ArticleDao,
     private val userDao: UserDao,
     private val enrolledClassDao: EnrolledClassDao,
-    private val quizResultDao: QuizResultDao
+    private val quizResultDao: QuizResultDao,
+    private val favoriteDao: FavoriteDao
 ) {
     fun getAllLanguages(): Flow<List<Language>> = languageDao.getAllLanguages()
     
@@ -107,4 +110,28 @@ class Repository(
     
     fun getQuizResultCountByUserId(userId: Int): Flow<Int> = 
         quizResultDao.getQuizResultCountByUserId(userId)
+    
+    fun getFavoritesByUserId(userId: Int): Flow<List<Favorite>> = 
+        favoriteDao.getFavoritesByUserId(userId)
+    
+    fun getFavoriteArticleIdsByUserId(userId: Int): Flow<List<Int>> = 
+        favoriteDao.getFavoriteArticleIdsByUserId(userId)
+    
+    fun getFavoriteCountByUserId(userId: Int): Flow<Int> = 
+        favoriteDao.getFavoriteCountByUserId(userId)
+    
+    suspend fun isFavorite(userId: Int, articleId: Int): Boolean = 
+        favoriteDao.isFavorite(userId, articleId)
+    
+    suspend fun toggleFavorite(userId: Int, articleId: Int): Boolean {
+        val isFavorited = favoriteDao.isFavorite(userId, articleId)
+        return if (isFavorited) {
+            favoriteDao.deleteFavoriteByUserIdAndArticleId(userId, articleId)
+            false
+        } else {
+            val favorite = Favorite(userId = userId, articleId = articleId)
+            favoriteDao.insertFavorite(favorite)
+            true
+        }
+    }
 }

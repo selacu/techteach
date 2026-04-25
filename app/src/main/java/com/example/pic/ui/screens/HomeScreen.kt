@@ -9,6 +9,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowForward
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -24,17 +26,28 @@ import androidx.navigation.NavController
 import com.example.pic.data.entity.Article
 import com.example.pic.data.entity.Language
 import com.example.pic.ui.navigation.Screen
+import com.example.pic.ui.viewmodel.AuthViewModel
 import com.example.pic.ui.viewmodel.MainViewModel
 import androidx.compose.ui.graphics.Color as ComposeColor
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     navController: NavController,
+    authViewModel: AuthViewModel,
     viewModel: MainViewModel = viewModel()
 ) {
     val languages by viewModel.allLanguages.collectAsState(initial = emptyList())
     val recommendedArticles by viewModel.recommendedArticles.collectAsState(initial = emptyList())
+    val uiState by authViewModel.uiState.collectAsStateWithLifecycle()
+    val coroutineScope = rememberCoroutineScope()
+    
+    LaunchedEffect(uiState.isLoggedIn) {
+        if (uiState.isLoggedIn) {
+            authViewModel.loadFavorites()
+        }
+    }
     
     Scaffold(
         topBar = {
@@ -99,10 +112,21 @@ fun HomeScreen(
             }
             
             items(recommendedArticles) { article ->
+                val isFavorite = uiState.favoriteArticleIds.contains(article.id)
                 ArticleCard(
                     article = article,
-                    onClick = {
+                    isFavorite = isFavorite,
+                    onArticleClick = {
                         navController.navigate("${Screen.ArticleDetail.route}/${article.id}")
+                    },
+                    onFavoriteClick = {
+                        if (uiState.isLoggedIn) {
+                            coroutineScope.launch {
+                                authViewModel.toggleFavorite(article.id)
+                            }
+                        } else {
+                            navController.navigate(Screen.Login.route)
+                        }
                     }
                 )
             }
@@ -191,34 +215,52 @@ fun LanguageItem(
 @Composable
 fun ArticleCard(
     article: Article,
-    onClick: () -> Unit
+    isFavorite: Boolean,
+    onArticleClick: () -> Unit,
+    onFavoriteClick: () -> Unit
 ) {
     Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onClick() },
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        modifier = Modifier.fillMaxWidth(),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        onClick = onArticleClick
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = article.title,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Medium,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
-            )
+            Column(
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(
+                    text = article.title,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                
+                Spacer(modifier = Modifier.height(8.dp))
+                
+                Text(
+                    text = article.summary,
+                    fontSize = 14.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
             
-            Spacer(modifier = Modifier.height(8.dp))
-            
-            Text(
-                text = article.summary,
-                fontSize = 14.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis
-            )
+            IconButton(
+                onClick = onFavoriteClick
+            ) {
+                Icon(
+                    imageVector = if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                    contentDescription = if (isFavorite) "取消收藏" else "收藏",
+                    tint = if (isFavorite) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
     }
 }

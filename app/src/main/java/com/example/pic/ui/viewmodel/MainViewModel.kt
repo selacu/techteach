@@ -23,7 +23,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             database.articleDao(), 
             database.userDao(),
             database.enrolledClassDao(),
-            database.quizResultDao()
+            database.quizResultDao(),
+            database.favoriteDao()
         )
     }
     

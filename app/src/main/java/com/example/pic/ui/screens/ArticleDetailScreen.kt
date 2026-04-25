@@ -18,6 +18,8 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.pic.data.entity.Article
+import com.example.pic.ui.navigation.Screen
+import com.example.pic.ui.viewmodel.AuthViewModel
 import com.example.pic.ui.viewmodel.MainViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -29,13 +31,17 @@ import java.io.File
 fun ArticleDetailScreen(
     navController: NavController,
     articleId: Int,
+    authViewModel: AuthViewModel,
     viewModel: MainViewModel = viewModel()
 ) {
     val context = LocalContext.current
     val article by viewModel.getArticleById(articleId).collectAsState(initial = null)
+    val uiState by authViewModel.uiState.collectAsStateWithLifecycle()
     val articleContent = remember { mutableStateOf<String?>(null) }
     val isLoading = remember { mutableStateOf(true) }
     val coroutineScope = rememberCoroutineScope()
+    
+    val isFavorite = uiState.favoriteArticleIds.contains(articleId)
     
     LaunchedEffect(article) {
         article?.let { art ->
@@ -45,6 +51,12 @@ fun ArticleDetailScreen(
                 articleContent.value = content
                 isLoading.value = false
             }
+        }
+    }
+    
+    LaunchedEffect(uiState.isLoggedIn) {
+        if (uiState.isLoggedIn) {
+            authViewModel.loadFavorites()
         }
     }
     
@@ -112,12 +124,40 @@ fun ArticleDetailScreen(
                         modifier = Modifier.padding(bottom = 8.dp)
                     )
                     
-                    Text(
-                        text = article!!.summary,
-                        fontSize = 14.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(bottom = 16.dp)
-                    )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = article!!.summary,
+                            fontSize = 14.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.weight(1f)
+                        )
+                        
+                        Spacer(modifier = Modifier.width(8.dp))
+                        
+                        IconButton(
+                            onClick = {
+                                if (uiState.isLoggedIn) {
+                                    coroutineScope.launch {
+                                        authViewModel.toggleFavorite(articleId)
+                                    }
+                                } else {
+                                    navController.navigate(Screen.Login.route)
+                                }
+                            }
+                        ) {
+                            Icon(
+                                imageVector = if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                                contentDescription = if (isFavorite) "取消收藏" else "收藏",
+                                tint = if (isFavorite) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(28.dp)
+                            )
+                        }
+                    }
                     
                     HorizontalDivider(
                         modifier = Modifier.padding(vertical = 16.dp),

@@ -8,6 +8,7 @@ import androidx.navigation.navArgument
 import com.example.pic.ui.screens.ArticleDetailScreen
 import com.example.pic.ui.screens.EnrolledClassesScreen
 import com.example.pic.ui.screens.ExamScreen
+import com.example.pic.ui.screens.FavoritesScreen
 import com.example.pic.ui.screens.HistoryResultsScreen
 import com.example.pic.ui.screens.HomeScreen
 import com.example.pic.ui.screens.KnowledgeScreen
@@ -29,7 +30,10 @@ fun SetupNavGraph(
         startDestination = startDestination
     ) {
         composable(route = Screen.Home.route) {
-            HomeScreen(navController = navController)
+            HomeScreen(
+                navController = navController,
+                authViewModel = authViewModel
+            )
         }
         
         composable(route = Screen.Knowledge.route) {
@@ -72,7 +76,8 @@ fun SetupNavGraph(
             val articleId = backStackEntry.arguments?.getInt("articleId") ?: 0
             ArticleDetailScreen(
                 navController = navController,
-                articleId = articleId
+                articleId = articleId,
+                authViewModel = authViewModel
             )
         }
         
@@ -136,6 +141,13 @@ fun SetupNavGraph(
         
         composable(route = Screen.HistoryResults.route) {
             HistoryResultsScreen(
+                navController = navController,
+                authViewModel = authViewModel
+            )
+        }
+        
+        composable(route = Screen.Favorites.route) {
+            FavoritesScreen(
                 navController = navController,
                 authViewModel = authViewModel
             )
