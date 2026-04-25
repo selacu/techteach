@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -79,28 +80,32 @@ fun ExamScreen(
             )
         }
     ) { paddingValues ->
-        Column(
+        LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues)
+                .padding(paddingValues),
+            contentPadding = PaddingValues(vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            ClassesSection(
-                classes = availableClasses,
-                onClassClick = { availableClass ->
-                    navController.navigate(
-                        "${Screen.Payment.route}/${availableClass.className}/${availableClass.languageName}/${availableClass.price}"
-                    )
-                }
-            )
+            item {
+                ClassesSection(
+                    classes = availableClasses,
+                    onClassClick = { availableClass ->
+                        navController.navigate(
+                            "${Screen.Payment.route}/${availableClass.className}/${availableClass.languageName}/${availableClass.price}"
+                        )
+                    }
+                )
+            }
             
-            Spacer(modifier = Modifier.height(16.dp))
-            
-            LanguageQuizSection(
-                languages = quizLanguages,
-                onLanguageClick = { language ->
-                    navController.navigate("${Screen.Quiz.route}/${language.name}")
-                }
-            )
+            item {
+                LanguageQuizSection(
+                    languages = quizLanguages,
+                    onLanguageClick = { language ->
+                        navController.navigate("${Screen.Quiz.route}/${language.name}")
+                    }
+                )
+            }
         }
     }
 }
@@ -113,7 +118,7 @@ fun ClassesSection(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(16.dp)
+            .padding(horizontal = 16.dp)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -135,11 +140,10 @@ fun ClassesSection(
             )
         }
         
-        LazyColumn(
-            modifier = Modifier.height(320.dp),
+        Column(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            items(classes) { availableClass ->
+            classes.forEach { availableClass ->
                 ClassCard(
                     availableClass = availableClass,
                     onClick = { onClassClick(availableClass) }

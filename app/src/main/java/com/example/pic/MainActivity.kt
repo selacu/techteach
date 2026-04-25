@@ -70,7 +70,8 @@ fun ProgrammingSchoolApp(
         SetupNavGraph(
             navController = navController,
             authViewModel = authViewModel,
-            startDestination = "home"
+            startDestination = "home",
+            modifier = Modifier.padding(innerPadding)
         )
     }
 }

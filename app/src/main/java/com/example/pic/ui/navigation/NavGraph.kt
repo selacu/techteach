@@ -26,11 +26,13 @@ import com.example.pic.ui.viewmodel.AuthViewModel
 fun SetupNavGraph(
     navController: NavHostController,
     authViewModel: AuthViewModel,
-    startDestination: String = Screen.Home.route
+    startDestination: String = Screen.Home.route,
+    modifier: Modifier = Modifier
 ) {
     NavHost(
         navController = navController,
-        startDestination = startDestination
+        startDestination = startDestination,
+        modifier = modifier
     ) {
         composable(route = Screen.Home.route) {
             HomeScreen(
