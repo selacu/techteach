@@ -420,7 +420,7 @@ fun OptionItem(
                     imageVector = Icons.Default.Check,
                     contentDescription = null,
                     modifier = Modifier.size(18.dp),
-                    color = MaterialTheme.colorScheme.onPrimary
+                    tint = MaterialTheme.colorScheme.onPrimary
                 )
             } else {
                 Text(
