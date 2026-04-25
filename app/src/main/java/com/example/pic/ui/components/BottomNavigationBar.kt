@@ -2,6 +2,8 @@ package com.example.pic.ui.components
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Assignment
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -18,8 +20,8 @@ sealed class BottomNavItem(
     val icon: ImageVector
 ) {
     object Home : BottomNavItem(Screen.Home.route, "首页", Icons.Default.Home)
-    object Knowledge : BottomNavItem(Screen.Knowledge.route, "知识库", Icons.Default.MenuBook)
-    object Exam : BottomNavItem(Screen.Exam.route, "考试", Icons.Default.Assignment)
+    object Knowledge : BottomNavItem(Screen.Knowledge.route, "知识库", Icons.AutoMirrored.Filled.MenuBook)
+    object Exam : BottomNavItem(Screen.Exam.route, "考试", Icons.AutoMirrored.Filled.Assignment)
     object Profile : BottomNavItem(Screen.Profile.route, "我的", Icons.Default.Person)
 }
 
