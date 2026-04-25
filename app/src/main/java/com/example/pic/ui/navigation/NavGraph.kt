@@ -6,6 +6,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.example.pic.ui.screens.ArticleDetailScreen
+import com.example.pic.ui.screens.CustomerServiceScreen
 import com.example.pic.ui.screens.EnrolledClassesScreen
 import com.example.pic.ui.screens.ExamScreen
 import com.example.pic.ui.screens.FavoritesScreen
@@ -148,6 +149,13 @@ fun SetupNavGraph(
         
         composable(route = Screen.Favorites.route) {
             FavoritesScreen(
+                navController = navController,
+                authViewModel = authViewModel
+            )
+        }
+        
+        composable(route = Screen.CustomerService.route) {
+            CustomerServiceScreen(
                 navController = navController,
                 authViewModel = authViewModel
             )

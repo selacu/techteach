@@ -121,7 +121,9 @@ fun ProfileScreen(
                                 "收藏" -> {
                                     navController.navigate(Screen.Favorites.route)
                                 }
-                                "客服" -> {}
+                                "客服" -> {
+                                    navController.navigate(Screen.CustomerService.route)
+                                }
                             }
                         }
                     )
