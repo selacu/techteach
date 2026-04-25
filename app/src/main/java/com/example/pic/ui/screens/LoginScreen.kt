@@ -143,8 +143,7 @@ fun LoginScreen(
                         imeAction = ImeAction.Next,
                         keyboardType = KeyboardType.Text
                     ),
-                    modifier = Modifier.fillMaxWidth(),
-                    isError = uiState.errorMessage != null && !uiState.isLoading
+                    modifier = Modifier.fillMaxWidth()
                 )
                 
                 Spacer(modifier = Modifier.height(16.dp))
@@ -173,8 +172,7 @@ fun LoginScreen(
                         imeAction = ImeAction.Done,
                         keyboardType = KeyboardType.Password
                     ),
-                    modifier = Modifier.fillMaxWidth(),
-                    isError = uiState.errorMessage != null && !uiState.isLoading
+                    modifier = Modifier.fillMaxWidth()
                 )
                 
                 Spacer(modifier = Modifier.height(32.dp))

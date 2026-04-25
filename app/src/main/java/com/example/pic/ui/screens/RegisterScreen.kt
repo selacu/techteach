@@ -152,8 +152,7 @@ fun RegisterScreen(
                     modifier = Modifier.fillMaxWidth(),
                     supportingText = {
                         Text("至少3个字符", fontSize = 12.sp)
-                    },
-                    isError = uiState.errorMessage != null && !uiState.isLoading
+                    }
                 )
                 
                 Spacer(modifier = Modifier.height(12.dp))
@@ -205,8 +204,7 @@ fun RegisterScreen(
                     modifier = Modifier.fillMaxWidth(),
                     supportingText = {
                         Text("至少6个字符", fontSize = 12.sp)
-                    },
-                    isError = uiState.errorMessage != null && !uiState.isLoading
+                    }
                 )
                 
                 Spacer(modifier = Modifier.height(12.dp))
@@ -235,8 +233,7 @@ fun RegisterScreen(
                         imeAction = ImeAction.Done,
                         keyboardType = KeyboardType.Password
                     ),
-                    modifier = Modifier.fillMaxWidth(),
-                    isError = uiState.errorMessage != null && !uiState.isLoading
+                    modifier = Modifier.fillMaxWidth()
                 )
                 
                 Spacer(modifier = Modifier.height(32.dp))
