@@ -57,6 +57,7 @@ import com.example.pic.data.model.MockQuizData
 import com.example.pic.data.model.QuizQuestion
 import com.example.pic.ui.navigation.Screen
 import com.example.pic.ui.viewmodel.AuthViewModel
+import delay
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -76,14 +77,14 @@ fun QuizScreen(
     
     LaunchedEffect(uiState.successMessage) {
         if (uiState.successMessage == "成绩已保存") {
-            kotlinx.coroutines.delay(1500)
+            delay(1500)
             navController.popBackStack()
         }
     }
     
     LaunchedEffect(uiState.errorMessage, uiState.successMessage) {
         if (uiState.errorMessage != null || uiState.successMessage != null) {
-            kotlinx.coroutines.delay(3000)
+            delay(3000)
             authViewModel.clearMessages()
         }
     }

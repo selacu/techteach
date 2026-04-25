@@ -50,6 +50,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.example.pic.ui.navigation.Screen
 import com.example.pic.ui.viewmodel.AuthViewModel
+import delay
 
 private const val TAG = "RegisterScreen"
 
@@ -79,7 +80,7 @@ fun RegisterScreen(
         uiState.errorMessage?.let { error ->
             Log.d(TAG, "Showing error toast: $error")
             Toast.makeText(context, "错误: $error", Toast.LENGTH_LONG).show()
-            kotlinx.coroutines.delay(3000)
+            delay(3000)
             authViewModel.clearMessages()
         }
     }
@@ -91,12 +92,12 @@ fun RegisterScreen(
             
             if (success == "注册成功，请登录") {
                 Log.d(TAG, "Registration successful, navigating to login...")
-                kotlinx.coroutines.delay(1500)
+                delay(1500)
                 navController.navigate(Screen.Login.route) {
                     popUpTo(Screen.Register.route) { inclusive = true }
                 }
             } else {
-                kotlinx.coroutines.delay(3000)
+                delay(3000)
                 authViewModel.clearMessages()
             }
         }

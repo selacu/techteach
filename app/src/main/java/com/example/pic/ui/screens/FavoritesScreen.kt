@@ -50,6 +50,7 @@ import com.example.pic.data.entity.Article
 import com.example.pic.ui.navigation.Screen
 import com.example.pic.ui.viewmodel.AuthViewModel
 import com.example.pic.ui.viewmodel.MainViewModel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -68,7 +69,7 @@ fun FavoritesScreen(
         if (uiState.isLoggedIn) {
             authViewModel.loadFavorites()
         }
-        kotlinx.coroutines.delay(500)
+        delay(500)
         isLoading = false
     }
     
