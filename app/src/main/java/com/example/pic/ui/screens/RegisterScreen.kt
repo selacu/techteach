@@ -50,7 +50,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.example.pic.ui.navigation.Screen
 import com.example.pic.ui.viewmodel.AuthViewModel
-import delay
+import kotlinx.coroutines.delay
 
 private const val TAG = "RegisterScreen"
 
