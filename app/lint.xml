@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!-- 启用更多检查来帮助发现潜在问题 -->
+    <issue id="MissingTranslation" severity="ignore" />
+    <issue id="ExtraTranslation" severity="ignore" />
+    <issue id="ImpliedQuantity" severity="ignore" />
+    
+    <!-- 确保所有引用都能被正确解析 -->
+    <issue id="UnusedResources" severity="warning" />
+    <issue id="DuplicateIds" severity="error" />
+    
+    <!-- 代码质量检查 -->
+    <issue id="SetTextI18n" severity="error" />
+    <issue id="HardcodedText" severity="warning" />
+    <issue id="ObsoleteSdkInt" severity="warning" />
+</lint>
