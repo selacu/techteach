@@ -18,6 +18,7 @@ import com.example.pic.data.entity.Language
 import com.example.pic.ui.components.BottomNavigationBar
 import com.example.pic.ui.navigation.SetupNavGraph
 import com.example.pic.ui.theme.PicTheme
+import com.example.pic.ui.viewmodel.AuthViewModel
 import com.example.pic.ui.viewmodel.MainViewModel
 import com.example.pic.util.ArticleFileGenerator
 import kotlinx.coroutines.launch
@@ -37,7 +38,8 @@ class MainActivity : ComponentActivity() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProgrammingSchoolApp(
-    viewModel: MainViewModel = viewModel()
+    mainViewModel: MainViewModel = viewModel(),
+    authViewModel: AuthViewModel = viewModel()
 ) {
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -53,7 +55,7 @@ fun ProgrammingSchoolApp(
     
     LaunchedEffect(Unit) {
         coroutineScope.launch {
-            DataInitializer.initializeData(viewModel, application = context.applicationContext as android.app.Application)
+            DataInitializer.initializeData(mainViewModel, application = context.applicationContext as android.app.Application)
         }
     }
     
@@ -67,6 +69,7 @@ fun ProgrammingSchoolApp(
     ) { innerPadding ->
         SetupNavGraph(
             navController = navController,
+            authViewModel = authViewModel,
             startDestination = "home"
         )
     }

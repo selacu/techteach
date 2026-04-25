@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import androidx.navigation.compose.navigation
 import com.example.pic.ui.screens.ArticleDetailScreen
 import com.example.pic.ui.screens.ExamScreen
 import com.example.pic.ui.screens.HomeScreen
@@ -12,10 +11,12 @@ import com.example.pic.ui.screens.KnowledgeScreen
 import com.example.pic.ui.screens.LoginScreen
 import com.example.pic.ui.screens.ProfileScreen
 import com.example.pic.ui.screens.RegisterScreen
+import com.example.pic.ui.viewmodel.AuthViewModel
 
 @Composable
 fun SetupNavGraph(
     navController: NavHostController,
+    authViewModel: AuthViewModel,
     startDestination: String = Screen.Home.route
 ) {
     NavHost(
@@ -35,15 +36,24 @@ fun SetupNavGraph(
         }
         
         composable(route = Screen.Profile.route) {
-            ProfileScreen(navController = navController)
+            ProfileScreen(
+                navController = navController,
+                authViewModel = authViewModel
+            )
         }
         
         composable(route = Screen.Login.route) {
-            LoginScreen(navController = navController)
+            LoginScreen(
+                navController = navController,
+                authViewModel = authViewModel
+            )
         }
         
         composable(route = Screen.Register.route) {
-            RegisterScreen(navController = navController)
+            RegisterScreen(
+                navController = navController,
+                authViewModel = authViewModel
+            )
         }
         
         composable(

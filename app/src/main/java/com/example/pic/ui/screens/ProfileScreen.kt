@@ -47,7 +47,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.example.pic.ui.navigation.Screen
 import com.example.pic.ui.viewmodel.AuthViewModel
@@ -56,9 +56,9 @@ import com.example.pic.ui.viewmodel.AuthViewModel
 @Composable
 fun ProfileScreen(
     navController: NavController,
-    authViewModel: AuthViewModel = viewModel()
+    authViewModel: AuthViewModel
 ) {
-    val uiState = authViewModel.uiState.value
+    val uiState by authViewModel.uiState.collectAsStateWithLifecycle()
     var showLogoutDialog by remember { mutableStateOf(false) }
     
     LaunchedEffect(uiState.errorMessage, uiState.successMessage) {
@@ -89,24 +89,26 @@ fun ProfileScreen(
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
-            if (uiState.isLoggedIn && uiState.currentUser != null) {
-                UserProfileCard(
-                    user = uiState.currentUser,
-                    onLogoutClick = { showLogoutDialog = true }
-                )
-                
-                Spacer(modifier = Modifier.height(16.dp))
-                
-                MenuSection(
-                    onItemClick = { item ->
-                        when (item) {
-                            "已报班级" -> {}
-                            "历史成绩" -> {}
-                            "收藏" -> {}
-                            "客服" -> {}
+            if (uiState.isLoggedIn) {
+                uiState.currentUser?.let { currentUser ->
+                    UserProfileCard(
+                        user = currentUser,
+                        onLogoutClick = { showLogoutDialog = true }
+                    )
+                    
+                    Spacer(modifier = Modifier.height(16.dp))
+                    
+                    MenuSection(
+                        onItemClick = { item ->
+                            when (item) {
+                                "已报班级" -> {}
+                                "历史成绩" -> {}
+                                "收藏" -> {}
+                                "客服" -> {}
+                            }
                         }
-                    }
-                )
+                    )
+                }
             } else {
                 NotLoggedInCard(
                     onLoginClick = {
@@ -118,9 +120,9 @@ fun ProfileScreen(
                 )
             }
             
-            if (uiState.errorMessage != null) {
+            uiState.errorMessage?.let { errorMsg ->
                 Text(
-                    text = uiState.errorMessage,
+                    text = errorMsg,
                     color = MaterialTheme.colorScheme.error,
                     fontSize = 14.sp,
                     textAlign = TextAlign.Center,
@@ -130,9 +132,9 @@ fun ProfileScreen(
                 )
             }
             
-            if (uiState.successMessage != null) {
+            uiState.successMessage?.let { successMsg ->
                 Text(
-                    text = uiState.successMessage,
+                    text = successMsg,
                     color = MaterialTheme.colorScheme.primary,
                     fontSize = 14.sp,
                     textAlign = TextAlign.Center,

@@ -43,7 +43,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.example.pic.ui.navigation.Screen
 import com.example.pic.ui.viewmodel.AuthViewModel
@@ -52,9 +52,9 @@ import com.example.pic.ui.viewmodel.AuthViewModel
 @Composable
 fun RegisterScreen(
     navController: NavController,
-    authViewModel: AuthViewModel = viewModel()
+    authViewModel: AuthViewModel
 ) {
-    val uiState = authViewModel.uiState.value
+    val uiState by authViewModel.uiState.collectAsStateWithLifecycle()
     
     var username by remember { mutableStateOf("") }
     var nickname by remember { mutableStateOf("") }
@@ -152,7 +152,8 @@ fun RegisterScreen(
                     modifier = Modifier.fillMaxWidth(),
                     supportingText = {
                         Text("至少3个字符", fontSize = 12.sp)
-                    }
+                    },
+                    isError = uiState.errorMessage != null && !uiState.isLoading
                 )
                 
                 Spacer(modifier = Modifier.height(12.dp))
@@ -204,7 +205,8 @@ fun RegisterScreen(
                     modifier = Modifier.fillMaxWidth(),
                     supportingText = {
                         Text("至少6个字符", fontSize = 12.sp)
-                    }
+                    },
+                    isError = uiState.errorMessage != null && !uiState.isLoading
                 )
                 
                 Spacer(modifier = Modifier.height(12.dp))
@@ -233,7 +235,8 @@ fun RegisterScreen(
                         imeAction = ImeAction.Done,
                         keyboardType = KeyboardType.Password
                     ),
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
+                    isError = uiState.errorMessage != null && !uiState.isLoading
                 )
                 
                 Spacer(modifier = Modifier.height(32.dp))
@@ -294,9 +297,9 @@ fun RegisterScreen(
                 
                 Spacer(modifier = Modifier.height(24.dp))
                 
-                if (uiState.errorMessage != null) {
+                uiState.errorMessage?.let { errorMsg ->
                     Text(
-                        text = uiState.errorMessage,
+                        text = errorMsg,
                         color = MaterialTheme.colorScheme.error,
                         fontSize = 14.sp,
                         textAlign = TextAlign.Center,
@@ -304,9 +307,9 @@ fun RegisterScreen(
                     )
                 }
                 
-                if (uiState.successMessage != null) {
+                uiState.successMessage?.let { successMsg ->
                     Text(
-                        text = uiState.successMessage,
+                        text = successMsg,
                         color = MaterialTheme.colorScheme.primary,
                         fontSize = 14.sp,
                         textAlign = TextAlign.Center,

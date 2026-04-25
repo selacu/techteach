@@ -43,7 +43,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.example.pic.ui.navigation.Screen
 import com.example.pic.ui.viewmodel.AuthViewModel
@@ -52,9 +52,9 @@ import com.example.pic.ui.viewmodel.AuthViewModel
 @Composable
 fun LoginScreen(
     navController: NavController,
-    authViewModel: AuthViewModel = viewModel()
+    authViewModel: AuthViewModel
 ) {
-    val uiState = authViewModel.uiState.value
+    val uiState by authViewModel.uiState.collectAsStateWithLifecycle()
     
     var username by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -143,7 +143,8 @@ fun LoginScreen(
                         imeAction = ImeAction.Next,
                         keyboardType = KeyboardType.Text
                     ),
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
+                    isError = uiState.errorMessage != null && !uiState.isLoading
                 )
                 
                 Spacer(modifier = Modifier.height(16.dp))
@@ -172,7 +173,8 @@ fun LoginScreen(
                         imeAction = ImeAction.Done,
                         keyboardType = KeyboardType.Password
                     ),
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
+                    isError = uiState.errorMessage != null && !uiState.isLoading
                 )
                 
                 Spacer(modifier = Modifier.height(32.dp))
@@ -228,9 +230,9 @@ fun LoginScreen(
                 
                 Spacer(modifier = Modifier.height(32.dp))
                 
-                if (uiState.errorMessage != null) {
+                uiState.errorMessage?.let { errorMsg ->
                     Text(
-                        text = uiState.errorMessage,
+                        text = errorMsg,
                         color = MaterialTheme.colorScheme.error,
                         fontSize = 14.sp,
                         textAlign = TextAlign.Center,
@@ -238,14 +240,16 @@ fun LoginScreen(
                     )
                 }
                 
-                if (uiState.successMessage != null && uiState.successMessage != "登录成功") {
-                    Text(
-                        text = uiState.successMessage,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontSize = 14.sp,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                uiState.successMessage?.let { successMsg ->
+                    if (successMsg != "登录成功") {
+                        Text(
+                            text = successMsg,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontSize = 14.sp,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
                 }
             }
         }

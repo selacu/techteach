@@ -31,18 +31,28 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
     val uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()
     
     fun login(username: String, password: String) {
-        if (username.isBlank() || password.isBlank()) {
+        _uiState.value = _uiState.value.copy(
+            errorMessage = null,
+            successMessage = null
+        )
+        
+        if (username.isBlank()) {
             _uiState.value = _uiState.value.copy(
-                errorMessage = "用户名和密码不能为空"
+                errorMessage = "请输入用户名"
+            )
+            return
+        }
+        
+        if (password.isBlank()) {
+            _uiState.value = _uiState.value.copy(
+                errorMessage = "请输入密码"
             )
             return
         }
         
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(
-                isLoading = true,
-                errorMessage = null,
-                successMessage = null
+                isLoading = true
             )
             
             try {
@@ -70,9 +80,14 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
     }
     
     fun register(username: String, password: String, confirmPassword: String, nickname: String? = null) {
-        if (username.isBlank() || password.isBlank()) {
+        _uiState.value = _uiState.value.copy(
+            errorMessage = null,
+            successMessage = null
+        )
+        
+        if (username.isBlank()) {
             _uiState.value = _uiState.value.copy(
-                errorMessage = "用户名和密码不能为空"
+                errorMessage = "请输入用户名"
             )
             return
         }
@@ -84,9 +99,23 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
             return
         }
         
+        if (password.isBlank()) {
+            _uiState.value = _uiState.value.copy(
+                errorMessage = "请输入密码"
+            )
+            return
+        }
+        
         if (password.length < 6) {
             _uiState.value = _uiState.value.copy(
                 errorMessage = "密码至少需要6个字符"
+            )
+            return
+        }
+        
+        if (confirmPassword.isBlank()) {
+            _uiState.value = _uiState.value.copy(
+                errorMessage = "请确认密码"
             )
             return
         }
@@ -100,9 +129,7 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
         
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(
-                isLoading = true,
-                errorMessage = null,
-                successMessage = null
+                isLoading = true
             )
             
             try {
