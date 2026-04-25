@@ -1,5 +1,6 @@
 package com.example.pic.ui.screens
 
+import android.widget.Toast
 import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -36,6 +37,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -51,15 +53,19 @@ import com.example.pic.ui.viewmodel.AuthViewModel
 
 private const val TAG = "RegisterScreen"
 
+private val testUsers = mutableListOf<Pair<String, String>>()
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RegisterScreen(
     navController: NavController,
     authViewModel: AuthViewModel
 ) {
+    val context = LocalContext.current
     val uiState by authViewModel.uiState.collectAsStateWithLifecycle()
     
     Log.d(TAG, "UI State updated: isLoading=${uiState.isLoading}, error=${uiState.errorMessage}, success=${uiState.successMessage}")
+    Log.d(TAG, "Button enabled: ${!uiState.isLoading}")
     
     var username by remember { mutableStateOf("") }
     var nickname by remember { mutableStateOf("") }
@@ -67,22 +73,32 @@ fun RegisterScreen(
     var confirmPassword by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
     var confirmPasswordVisible by remember { mutableStateOf(false) }
-    
-    LaunchedEffect(uiState.successMessage) {
-        if (uiState.successMessage == "注册成功，请登录") {
-            Log.d(TAG, "Registration successful, navigating to login...")
-            kotlinx.coroutines.delay(1500)
-            navController.navigate(Screen.Login.route) {
-                popUpTo(Screen.Register.route) { inclusive = true }
-            }
-        }
-    }
+    var testMessage by remember { mutableStateOf<String?>(null) }
     
     LaunchedEffect(uiState.errorMessage) {
         uiState.errorMessage?.let { error ->
-            Log.d(TAG, "Error message displayed: $error")
+            Log.d(TAG, "Showing error toast: $error")
+            Toast.makeText(context, "错误: $error", Toast.LENGTH_LONG).show()
             kotlinx.coroutines.delay(3000)
             authViewModel.clearMessages()
+        }
+    }
+    
+    LaunchedEffect(uiState.successMessage) {
+        uiState.successMessage?.let { success ->
+            Log.d(TAG, "Showing success toast: $success")
+            Toast.makeText(context, "成功: $success", Toast.LENGTH_LONG).show()
+            
+            if (success == "注册成功，请登录") {
+                Log.d(TAG, "Registration successful, navigating to login...")
+                kotlinx.coroutines.delay(1500)
+                navController.navigate(Screen.Login.route) {
+                    popUpTo(Screen.Register.route) { inclusive = true }
+                }
+            } else {
+                kotlinx.coroutines.delay(3000)
+                authViewModel.clearMessages()
+            }
         }
     }
     
@@ -247,12 +263,20 @@ fun RegisterScreen(
                 
                 Button(
                     onClick = {
+                        Log.d(TAG, "Register button clicked!")
+                        Log.d(TAG, "Username: $username, Password: $password, ConfirmPassword: $confirmPassword, Nickname: $nickname")
+                        Log.d(TAG, "isLoading: ${uiState.isLoading}, isButtonEnabled: ${!uiState.isLoading}")
+                        
+                        Toast.makeText(context, "注册按钮被点击！用户名: $username", Toast.LENGTH_SHORT).show()
+                        
                         authViewModel.register(
                             username = username,
                             password = password,
                             confirmPassword = confirmPassword,
                             nickname = nickname.ifBlank { null }
                         )
+                        
+                        Log.d(TAG, "register() function called")
                     },
                     modifier = Modifier
                         .fillMaxWidth()
@@ -271,6 +295,40 @@ fun RegisterScreen(
                             fontWeight = FontWeight.Bold
                         )
                     }
+                }
+                
+                Spacer(modifier = Modifier.height(12.dp))
+                
+                Button(
+                    onClick = {
+                        Log.d(TAG, "Test Register button clicked!")
+                        
+                        val testUsername = "testuser_${System.currentTimeMillis()}"
+                        val testPassword = "test123456"
+                        
+                        Log.d(TAG, "Test registration - Username: $testUsername, Password: $testPassword")
+                        
+                        testUsers.add(Pair(testUsername, testPassword))
+                        
+                        testMessage = "测试注册成功！\n用户名: $testUsername\n密码: $testPassword\n当前测试用户数: ${testUsers.size}"
+                        
+                        Log.d(TAG, "Test registration completed. Test users count: ${testUsers.size}")
+                        Log.d(TAG, "Test users: $testUsers")
+                        
+                        Toast.makeText(context, "测试注册成功！用户名: $testUsername", Toast.LENGTH_LONG).show()
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp),
+                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.secondary
+                    )
+                ) {
+                    Text(
+                        text = "测试注册",
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold
+                    )
                 }
                 
                 Spacer(modifier = Modifier.height(16.dp))
@@ -300,6 +358,17 @@ fun RegisterScreen(
                 }
                 
                 Spacer(modifier = Modifier.height(24.dp))
+                
+                testMessage?.let { msg ->
+                    Text(
+                        text = msg,
+                        color = MaterialTheme.colorScheme.secondary,
+                        fontSize = 14.sp,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth(),
+                        softWrap = true
+                    )
+                }
                 
                 uiState.errorMessage?.let { errorMsg ->
                     Text(
