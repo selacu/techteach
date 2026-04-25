@@ -9,7 +9,9 @@ import com.example.pic.ui.screens.ArticleDetailScreen
 import com.example.pic.ui.screens.ExamScreen
 import com.example.pic.ui.screens.HomeScreen
 import com.example.pic.ui.screens.KnowledgeScreen
+import com.example.pic.ui.screens.LoginScreen
 import com.example.pic.ui.screens.ProfileScreen
+import com.example.pic.ui.screens.RegisterScreen
 
 @Composable
 fun SetupNavGraph(
@@ -33,7 +35,15 @@ fun SetupNavGraph(
         }
         
         composable(route = Screen.Profile.route) {
-            ProfileScreen()
+            ProfileScreen(navController = navController)
+        }
+        
+        composable(route = Screen.Login.route) {
+            LoginScreen(navController = navController)
+        }
+        
+        composable(route = Screen.Register.route) {
+            RegisterScreen(navController = navController)
         }
         
         composable(

@@ -18,7 +18,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     
     init {
         val database = AppDatabase.getDatabase(application)
-        repository = Repository(database.languageDao(), database.articleDao())
+        repository = Repository(database.languageDao(), database.articleDao(), database.userDao())
     }
     
     val allLanguages: Flow<List<Language>> = repository.getAllLanguages()
